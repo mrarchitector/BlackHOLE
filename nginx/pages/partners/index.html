@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Приєднатися до Blackhole Exchange</title>
+    <style>
+        :root { --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --accent: #3b82f6; --input-bg: #334155; }
+        body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        .container { width: 100%; max-width: 500px; }
+        
+        .card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        
+        h1 { margin: 0 0 10px; font-size: 24px; text-align: center; background: linear-gradient(90deg, #60a5fa, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        p { text-align: center; color: #94a3b8; margin-bottom: 30px; font-size: 14px; }
+        
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: #cbd5e1; }
+        input, textarea {
+            width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #475569;
+            background: var(--input-bg); color: white; font-size: 14px; outline: none; transition: 0.2s; box-sizing: border-box;
+        }
+        input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
+        .hint { font-size: 11px; color: #64748b; margin-top: 5px; }
+        
+        button {
+            width: 100%; padding: 14px; border-radius: 10px; border: none;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white; font-weight: 700; cursor: pointer; transition: 0.2s;
+            font-size: 16px; margin-top: 10px;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3); }
+        button:disabled { opacity: 0.7; cursor: not-allowed; }
+
+        .success-msg { display: none; text-align: center; color: #4ade80; margin-top: 15px; }
+        .error-msg { display: none; text-align: center; color: #f87171; margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>Blackhole Exchange</h1>
+            <p>Отримайте доступ до списків блокування (BGP & DNS RPZ)</p>
+            
+            <form id="joinForm">
+                <div class="form-group">
+                    <label>Назва провайдера</label>
+                    <input type="text" name="provider_name" placeholder="ISP SuperNet" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Контакт адміністратора</label>
+                    <input type="text" name="admin_name" placeholder="Ім'я" style="margin-bottom: 10px;" required>
+                    <input type="text" name="contacts" placeholder="Telegram / Email / Phone" required>
+                </div>
+
+                <div class="form-group">
+                    <label>ASN</label>
+                    <input type="text" name="asn" placeholder="AS12345" pattern="^AS\d+$" title="Формат: ASxxxxx" required>
+                </div>
+
+                <div class="form-group">
+                    <label>IP BGP Маршрутизатора</label>
+                    <input type="text" name="router_ip" placeholder="198.51.100.1" required>
+                    <div class="hint">Для цього IP буде піднята сесія для отримання blackhole маршрутів.</div>
+                </div>
+
+                <div class="form-group">
+                    <label>IP DNS Резолверів (через кому)</label>
+                    <input type="text" name="dns_ips" placeholder="198.51.100.8, 203.0.113.8" required>
+                    <div class="hint">Ці IP отримають доступ до AXFR зони rpz.blackhole.</div>
+                </div>
+
+                <div class="form-group">
+                    <label>Перевірка на людяність</label>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <img id="captchaImg" src="" alt="Captcha" style="border-radius: 8px; cursor: pointer;" title="Натисніть щоб оновити">
+                        <input type="text" name="captcha_code" placeholder="Код з картинки" required style="width: 120px;">
+                        <input type="hidden" name="captcha_id" id="captchaId">
+                    </div>
+                </div>
+
+                <button type="submit" id="submitBtn">Надіслати запит</button>
+            </form>
+            <div class="success-msg" id="successMsg">✅ Заявку надіслано! Чекайте на зв'язок.</div>
+            <div class="error-msg" id="errorMsg">❌ Помилка. Перевірте дані.</div>
+        </div>
+    </div>
+
+    <script>
+        // Функция загрузки капчи
+        async function loadCaptcha() {
+            const res = await fetch('/api/captcha');
+            const blob = await res.blob();
+            const id = res.headers.get('X-Captcha-ID');
+            
+            document.getElementById('captchaImg').src = URL.createObjectURL(blob);
+            document.getElementById('captchaId').value = id;
+        }
+
+        // Загружаем при старте
+        loadCaptcha();
+        // Обновляем при клике на картинку
+        document.getElementById('captchaImg').onclick = loadCaptcha;
+
+        document.getElementById('joinForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            const form = new FormData(e.target);
+            
+            // Собираем данные
+            const data = {
+                provider_name: form.get('provider_name'),
+                admin_name: form.get('admin_name'),
+                contacts: form.get('contacts'),
+                asn: form.get('asn'),
+                router_ip: form.get('router_ip'),
+                dns_ips: form.get('dns_ips').split(',').map(ip => ip.trim()),
+                captcha_id: form.get('captcha_id'),
+                captcha_code: form.get('captcha_code')
+            };
+
+            btn.disabled = true;
+            btn.innerText = "Відправка...";
+
+            try {
+                const res = await fetch('/api/join', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (res.ok) {
+                    const result = await res.json();
+                    document.getElementById('joinForm').style.display = 'none';
+                    
+                    const msgDiv = document.getElementById('successMsg');
+                    msgDiv.style.display = 'block';
+                    msgDiv.innerHTML = `
+                        <h3>✅ Заявку прийнято!</h3>
+                        <p>Збережіть цей код для перевірки статусу:</p>
+                        <code style="background:#334155; padding:5px 10px; border-radius:5px; font-size: 1.2em;">${result.uuid}</code>
+                        <p><small>Ми також зв'яжемося з вами за вказаними контактами.</small></p>
+                    `;
+                } else {
+                    const err = await res.json();
+                    alert("Помилка: " + (err.detail || "Невідома помилка"));
+                    btn.disabled = false;
+                    btn.innerText = "Надіслати запит";
+                }
+            } catch (error) {
+                console.error(error);
+                document.getElementById('errorMsg').style.display = 'block';
+                btn.disabled = true;
+            }
+        });
+    </script>
+</body>
+</html>

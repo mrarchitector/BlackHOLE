@@ -1,0 +1,28 @@
+server {
+    listen 443 ssl http2;
+    server_name connect.gcn.ua; # Или partner.blackhole.gcn.ua
+
+    # SSL настройки...
+    
+    # Фронтенд формы
+    root /opt/hole/nginx/join;
+    index index.html;
+
+    location / {
+        root /opt/hole/nginx/pages/partners;
+        try_files $uri $uri/ /index.html;
+    }
+
+    # Админка (защита реализована в API, но HTML тоже можно скрыть при желании)
+    location /admin/ {
+        alias /opt/hole/nginx/pages/partners/admin/;
+        index index.html;
+    }
+
+    # Прокси на FastAPI (Backend)
+    location /api/ {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}

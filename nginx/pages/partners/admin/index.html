@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blackhole Admin</title>
+    <style>
+        :root { --bg: #0f172a; --surface: #1e293b; --text: #f8fafc; --text-muted: #94a3b8; --accent: #3b82f6; --success: #10b981; --danger: #ef4444; --warning: #f59e0b; }
+        body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif; padding: 20px; }
+        
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-bottom: 1px solid #334155; padding-bottom: 20px; }
+        h1 { margin: 0; font-size: 24px; background: linear-gradient(90deg, #60a5fa, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .table-container { overflow-x: auto; background: var(--surface); border-radius: 12px; border: 1px solid #334155; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; min-width: 800px; }
+        th, td { padding: 16px; text-align: left; border-bottom: 1px solid #334155; }
+        th { background: #0f172a; font-weight: 600; font-size: 12px; text-transform: uppercase; color: var(--text-muted); }
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background: #253045; }
+        
+        .badge { padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+        .badge.PENDING { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+        .badge.APPROVED { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+        .badge.REJECTED { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+        
+        .btn { padding: 6px 12px; border-radius: 6px; border: none; cursor: pointer; font-size: 12px; font-weight: 600; margin-right: 4px; transition: 0.2s; }
+        .btn-approve { background: var(--success); color: white; }
+        .btn-approve:hover { filter: brightness(1.1); }
+        .btn-reject { background: #334155; color: var(--text-muted); }
+        .btn-reject:hover { background: var(--danger); color: white; }
+        .btn-delete { background: transparent; color: #ef4444; padding: 6px; }
+        
+        .meta { font-size: 12px; color: var(--text-muted); }
+        .contacts { display: block; margin-top: 4px; font-size: 13px; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Blackhole Partner Control</h1>
+    <button class="btn" onclick="loadRequests()" style="background:var(--accent); color:white">🔄 Обновить</button>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Дата / UUID</th>
+                <th>Провайдер / Админ</th>
+                <th>ASN / Router IP</th>
+                <th>DNS Резолверы</th>
+                <th>Статус</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+            <tr><td colspan="6" style="text-align:center; padding: 40px;">Загрузка...</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    // Базовая аутентификация через браузер
+    const headers = { 'Content-Type': 'application/json' };
+
+    async function loadRequests() {
+        try {
+            const res = await fetch('/api/admin/requests', { headers });
+            
+            // Если 401, браузер сам спросит логин/пароль, но можно обработать
+            if (res.status === 401) {
+                alert("Нет доступа. Введите логин/пароль админа.");
+                location.reload();
+                return;
+            }
+            
+            const data = await res.json();
+            renderTable(data);
+        } catch (e) {
+            console.error(e);
+            document.getElementById('tableBody').innerHTML = `<tr><td colspan="6" style="color:red; text-align:center;">Ошибка загрузки: ${e.message}</td></tr>`;
+        }
+    }
+
+    function renderTable(data) {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+        
+        if (data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 20px;">Заявок нет</td></tr>';
+            return;
+        }
+
+        data.forEach(item => {
+            const date = new Date(item.created_at).toLocaleString('ru-RU');
+            const row = document.createElement('tr');
+            
+            let actions = '';
+            if (item.status === 'PENDING') {
+                actions = `
+                    <button class="btn btn-approve" onclick="changeStatus(${item.id}, 'approve')">✅ Ок</button>
+                    <button class="btn btn-reject" onclick="changeStatus(${item.id}, 'reject')">❌ Нет</button>
+                `;
+            } else if (item.status === 'APPROVED') {
+                actions = `<span style="color:var(--text-muted); font-size:12px;">Уже в системе</span>`;
+            } else {
+                actions = `<button class="btn btn-approve" onclick="changeStatus(${item.id}, 'approve')">Восстановить</button>`;
+            }
+
+            actions += `<button class="btn btn-delete" title="Удалить" onclick="deleteRequest(${item.id})">🗑</button>`;
+
+            row.innerHTML = `
+                <td>
+                    <div>${date}</div>
+                    <div class="meta" title="${item.request_uuid}">${item.request_uuid.substring(0,8)}...</div>
+                </td>
+                <td>
+                    <strong>${item.provider_name}</strong>
+                    <div class="contacts">${item.admin_name} <span class="meta">(${item.contacts})</span></div>
+                </td>
+                <td>
+                    <div style="font-family:monospace; color:#a78bfa; font-weight:bold;">${item.asn}</div>
+                    <div class="meta">${item.router_ip}</div>
+                </td>
+                <td>
+                    <div style="max-width:200px; word-wrap:break-word; font-size:12px;">${item.dns_ips.replace(/,/g, ', ')}</div>
+                </td>
+                <td><span class="badge ${item.status}">${item.status}</span></td>
+                <td>${actions}</td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    async function changeStatus(id, action) {
+        if (!confirm(`Вы уверены, что хотите ${action === 'approve' ? 'ОДОБРИТЬ' : 'ОТКЛОНИТЬ'} заявку?`)) return;
+        
+        const method = action === 'approve' ? 'POST' : 'DELETE';
+        const url = `/api/admin/${action}/${id}`;
+        
+        try {
+            const res = await fetch(url, { method: method });
+            if (res.ok) {
+                loadRequests(); // Перезагрузить таблицу
+            } else {
+                const err = await res.json();
+                alert("Ошибка: " + err.detail);
+            }
+        } catch (e) {
+            alert("Ошибка сети");
+        }
+    }
+    
+    async function deleteRequest(id) {
+        if (!confirm("Удалить запись безвозвратно?")) return;
+        try {
+            await fetch(`/api/admin/delete/${id}`, { method: 'DELETE' });
+            loadRequests();
+        } catch (e) { alert("Ошибка"); }
+    }
+
+    loadRequests();
+</script>
+
+</body>
+</html>
