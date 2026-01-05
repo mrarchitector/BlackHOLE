@@ -31,10 +31,10 @@ mkdir -p /opt/hole
 git clone BLACKHOLE_REPOSITORY /opt/hole
 
 ## Python окружение
-python3 -m venv /opt/hole/venv
-source /opt/hole/venv/bin/activate
-pip install --upgrade pip
-pip install -r /opt/hole/requirements.txt
+* python3 -m venv /opt/hole/venv
+* source /opt/hole/venv/bin/activate
+* pip install --upgrade pip
+* pip install -r /opt/hole/requirements.txt
 
 ## Настройка
 ### MySQL/MariaDB:
@@ -88,6 +88,15 @@ crontab -e
 #### 3. Генерируем конфиги (Каждые 30 мин или через 5 мин после коллектора)
 20 * * * * /opt/hole/venv/bin/python3 /opt/hole/scripts/gen_bird.py
 20 * * * * /opt/hole/venv/bin/python3 /opt/hole/scripts/gen_nsd.py
+
+
+### Список критических ASN (пример):
+* Google: AS15169
+* Cloudflare: AS13335
+* Microsoft: AS8075
+* Amazon: AS16509
+* Facebook: AS32934
+* Твои аплинки/пиры: (Добавь свои AS)
 
 
 # That's all folks!

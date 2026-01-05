@@ -9,7 +9,7 @@ load_dotenv("/opt/hole/.env")
 
 # Настройка логирования
 logging.basicConfig(
-    filename=os.getenv('LOG_FILE', '/var/log/hole_scripts.log'),
+    filename=os.getenv('LOG_FILE', '/opt/hole/logs/hole_scripts.log'),
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )

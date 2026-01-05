@@ -3,7 +3,7 @@ import ipaddress
 import logging
 from db import get_db_cursor
 
-logger = logging.getLogger("ASN_Updater")
+logger = logging.getLogger("Starting update ASNs from RIPE...")
 
 def get_prefixes_by_asn(asn):
     asn_clean = asn.upper().replace('AS', '')
