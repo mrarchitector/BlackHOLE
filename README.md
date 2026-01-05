@@ -99,4 +99,17 @@ crontab -e
 * Твои аплинки/пиры: (Добавь свои AS)
 
 
+# Партнерка
+### MySQL
+- Накатить структуру из файла sql/partners.sql
+
+### NGINX
+ln -s /opt/hole/nginx/conf/partners /etc/nginx/sites-enabled/partners
+
+### Systemd
+ln -s /opt/hole/hole-api.service /etc/systemd/system/hole-api.service
+
+### CRON:
+0 1 * * * /opt/hole/venv/bin/python3 /opt/hole/scripts/gen_peers.py
+
 # That's all folks!

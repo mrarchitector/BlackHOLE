@@ -1,0 +1,33 @@
+[Unit]
+Description=Blackhole Partner API (FastAPI)
+After=network.target mariadb.service
+# Ждем сеть и базу данных
+
+[Service]
+# Запускаем от root, так как .env файл у нас закрыт (chmod 600)
+# Если изменишь права на .env, можно запускать от www-data
+User=root
+Group=root
+
+# Рабочая директория, где лежит main.py
+WorkingDirectory=/opt/hole/api
+
+# Подгружаем переменные окружения (БД, пароли)
+EnvironmentFile=/opt/hole/.env
+
+# Команда запуска
+# Используем uvicorn из виртуального окружения
+# --proxy-headers: Важно, чтобы FastAPI видел реальный IP через Nginx
+# --workers 4: Несколько воркеров для параллельной обработки
+ExecStart=/opt/hole/venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000 --workers 4 --proxy-headers
+
+# Перезапуск при падении
+Restart=always
+RestartSec=5
+
+# Логирование в системный журнал (journalctl)
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
