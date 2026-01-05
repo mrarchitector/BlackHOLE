@@ -79,13 +79,13 @@ chmod 600 /opt/hole/.env  # Читать может только root
 CRON:
 - Прописать задания.
 crontab -e
-# 1. Расширяем ASN (Раз в сутки ночью)
+### 1. Расширяем ASN (Раз в сутки ночью)
 0 3 * * * /opt/hole/venv/bin/python3 /opt/hole/scripts/update_asn.py
 
-# 2. Собираем данные (Каждый час)
+### 2. Собираем данные (Каждый час)
 15 * * * * /opt/hole/venv/bin/python3 /opt/hole/scripts/collector.py
 
-# 3. Генерируем конфиги (Каждые 30 мин или через 5 мин после коллектора)
+### 3. Генерируем конфиги (Каждые 30 мин или через 5 мин после коллектора)
 20 * * * * /opt/hole/venv/bin/python3 /opt/hole/scripts/gen_bird.py
 20 * * * * /opt/hole/venv/bin/python3 /opt/hole/scripts/gen_nsd.py
 
