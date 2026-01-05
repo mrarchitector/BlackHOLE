@@ -1,6 +1,6 @@
 server {
     listen 443 ssl http2;
-    server_name connect.gcn.ua; # Или partner.blackhole.gcn.ua
+    server_name connect.your-domain.com; # Или partner.your-domain.com
 
     # SSL настройки...
     
