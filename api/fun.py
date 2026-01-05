@@ -2,9 +2,10 @@ import os
 import secrets
 from fastapi import HTTPException, Depends, status
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
+import mysql.connector
 from dotenv import load_dotenv
 
-load_dotenv("/opt/hole/.env")
+load_dotenv("../.env")
 
 # --- Security ---
 security = HTTPBasic()
@@ -20,3 +21,12 @@ def get_current_username(credentials: HTTPBasicCredentials = Depends(security)):
             headers={"WWW-Authenticate": "Basic"},
         )
     return credentials.username
+
+
+def get_db_connection():
+    return mysql.connector.connect(
+        host=os.getenv('DB_HOST', 'localhost'),
+        user=os.getenv('DB_USER', 'root'),
+        password=os.getenv('DB_PASSWORD', ''),
+        database=os.getenv('DB_NAME', 'blackhole')
+    )

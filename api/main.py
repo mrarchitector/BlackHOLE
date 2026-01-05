@@ -1,16 +1,14 @@
-import os
 import uuid
 import string
 import random
-import mysql.connector
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, IPvAnyAddress, constr
-from typing import List
+
 from captcha.image import ImageCaptcha
 from dotenv import load_dotenv
 
-from fun import get_current_username
+from models import JoinRequest
+from fun import get_db_connection, get_current_username
 
 # Подгружаем .env (тот же, что и для скриптов)
 load_dotenv("/opt/hole/.env")
@@ -20,27 +18,6 @@ app = FastAPI(title="Blackhole Partner Request")
 # Хранилище капч в памяти {uuid: "code"}
 # Для продакшена лучше Redis, но для нагрузки 10 запросов в день - словарь ок.
 captcha_store = {}
-
-
-# Модель валидации данных (Pydantic)
-# --- Модели ---
-class JoinRequest(BaseModel):
-    provider_name: constr(min_length=2, max_length=100)
-    admin_name: constr(min_length=2, max_length=100)
-    contacts: constr(min_length=5, max_length=100)
-    asn: constr(pattern=r'^AS\d+$')
-    router_ip: IPvAnyAddress
-    dns_ips: List[IPvAnyAddress]
-    captcha_id: str
-    captcha_code: str
-
-def get_db_connection():
-    return mysql.connector.connect(
-        host=os.getenv('DB_HOST', 'localhost'),
-        user=os.getenv('DB_USER', 'root'),
-        password=os.getenv('DB_PASSWORD', ''),
-        database=os.getenv('DB_NAME', 'blackhole')
-    )
 
 # --- CAPTCHA Endpoints ---
 
