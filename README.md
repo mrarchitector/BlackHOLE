@@ -90,4 +90,4 @@ crontab -e
 20 * * * * /opt/hole/venv/bin/python3 /opt/hole/scripts/gen_nsd.py
 
 
-#That's all folks!
+# That's all folks!
