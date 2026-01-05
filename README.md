@@ -37,12 +37,12 @@ pip install --upgrade pip
 pip install -r /opt/hole/requirements.txt
 
 ## Настройка
-MySQL/MariaDB:
+### MySQL/MariaDB:
 - Не забудь запустить mysql_secure_installation (если устанавливается локально).
 - Создать базу blackhole и юзера.
 - Накатить структуру из файла sql/schema.sql 
 
-NGINX:
+### NGINX:
 - Убираем дефолт конфиг
 unlink /etc/nginx/sites-enabled/default
 
@@ -52,41 +52,42 @@ ln -s /opt/hole/nginx/conf/no_money /etc/nginx/sites-enabled/nomoney
 
 - Получаем сертификаты через certbot --nginx.
 
-Logrotate:
+### Logrotate:
 Добавляем в конце файла /etc/logrotate.conf и перезапускаем:
 include /opt/hole/logrotate/nginx-blocked
 
-BIRD:
+### BIRD:
 В файле /etc/bird/bird.conf
 - Комментируем протокол "static", он нам ни к селу, ни к городу
 - В конце добавляем
 include "/opt/hole/bird/bird_blackhole.conf";
 
-NSD:
+### NSD:
 - Добавляем в конец файла /etc/nsd/nsd.conf строку:
 include: "/opt/hole/nsd/blackhole.conf"
 
-ENV:
+### ENV:
 Защити правами доступа, так как там пароли!!!!!
 chmod 600 /opt/hole/.env  # Читать может только root
 
-Скрипты:
+### Скрипты:
 - В .env прописать пути к базе и всю остальную информацию.
 - Запустить update_asn.py (первичная инициализация).
 - Запустить collector.py (наполнение).
 - Запустить генераторы.
 
-CRON:
+### CRON:
 - Прописать задания.
 crontab -e
-# 1. Расширяем ASN (Раз в сутки ночью)
+#### 1. Расширяем ASN (Раз в сутки ночью)
 0 3 * * * /opt/hole/venv/bin/python3 /opt/hole/scripts/update_asn.py
 
-# 2. Собираем данные (Каждый час)
+#### 2. Собираем данные (Каждый час)
 15 * * * * /opt/hole/venv/bin/python3 /opt/hole/scripts/collector.py
 
-# 3. Генерируем конфиги (Каждые 30 мин или через 5 мин после коллектора)
+#### 3. Генерируем конфиги (Каждые 30 мин или через 5 мин после коллектора)
 20 * * * * /opt/hole/venv/bin/python3 /opt/hole/scripts/gen_bird.py
 20 * * * * /opt/hole/venv/bin/python3 /opt/hole/scripts/gen_nsd.py
 
-That's all folks!
+
+#That's all folks!
