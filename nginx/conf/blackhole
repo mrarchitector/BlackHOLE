@@ -1,0 +1,31 @@
+server {
+    server_name blackhole.gcn.ua;
+
+    root /opt/hole/nginx/pages/blocked;
+    index index.shtml;
+
+    # Включаем SSI
+    ssi on;
+    ssi_last_modified on; # Сохраняем заголовки Last-Modified
+
+    listen 443 ssl http2 default_server;
+
+    # === ВАЖНО: Логирование ===
+    # Пишем в отдельный файл в формате JSON
+    access_log /opt/hole/logs/nginx_blocked_access.log blocked_json;
+    # Ошибки тоже отдельно (опционально)
+    error_log /opt/hole/logs/nginx_blocked_error.log;
+
+    location / {
+        try_files $uri $uri/ /index.shtml;
+    }
+}
+server {
+    if ($host = blackhole) {
+        return 301 https://$host$request_uri;
+    }
+
+    listen 80;
+    server_name blackhole;
+    return 404;
+}

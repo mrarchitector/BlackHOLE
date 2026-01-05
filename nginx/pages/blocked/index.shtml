@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Доступ обмежено</title>
+  <style>
+    :root { --bg:#20150b; --card:#2b1d12; --text:#f2eee6; --muted:#9fb0c5; --accent:#ffb24e; }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg, #20150b 0%, #0f1628 100%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,'Helvetica Neue',Arial,'Noto Sans',sans-serif;line-height:1.45}
+    .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{width:100%;max-width:720px;background:rgba(18,26,43,.9);border:1px solid rgba(255,255,255,.06);border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,.35);overflow:hidden}
+    header{padding:22px 22px 0}
+    .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:rgba(78,163,255,.12);color:var(--accent);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+    .content{padding:22px}
+    h1{font-size:clamp(22px,3.6vw,34px);margin:10px 0 12px}
+    p{margin:0 0 12px;color:var(--muted)}
+    .a-link{color: #C8B569;}
+    .code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;background:rgba(255,255,255,.06);padding:3px 6px;border-radius:6px;color:#ffe3c8}
+    .grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
+    @media (min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+    .box{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:14px}
+    .muted{font-size:16px;color:#C8B569}
+    footer{padding:0 22px 22px;color:#b8a28f;font-size:12px}
+    .btn{display:inline-block;margin-top:10px;padding:10px 14px;border-radius:10px;background:rgba(255, 158, 78, 0.16);color:var(--text);text-decoration:none}
+    .orgs ul{list-style:none;display: flex;align-items: center; justify-content: center; padding-left: 0; margin: 0;}
+    .orgs li{margin-right:10px}
+    .diag {display: flex;flex-direction: column;text-align: center;}
+    .diag p {margin-top: 10px;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="region" aria-labelledby="title">
+      <header>
+        <div class="badge" aria-label="Статус блокировки">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1a5 5 0 00-5 5v3H6a3 3 0 00-3 3v6a3 3 0 003 3h12a3 3 0 003-3v-6a3 3 0 00-3-3h-1V6a5 5 0 00-5-5zm-3 8V6a3 3 0 016 0v3H9z"/></svg>
+          Доступ обмежено
+        </div>
+      </header>
+      <div class="content">
+        <h1 id="title">Доступ до ресурсу обмежено</h1>
+        <p>Ресурс заблоковано відповідно до вимог законодавства.</p>
+        <p>Реєстр заборонених інтернет ресурсів в Україні формується уповноваженими органами:</p>
+        <div class="box orgs">
+          <ul>
+            <li><a class="btn" href="https://www.rnbo.gov.ua/" rel="nofollow">РНБО</a></li>
+            <li><a class="btn" href="https://nkek.gov.ua/" rel="nofollow">НКРЗІ</a></li>
+            <li><a class="btn" href="https://www.gc.gov.ua/ua/Nelehalni-saity.html" rel="nofollow">КРАІЛ</a></li>
+          </ul>
+        </div>
+        <div class="grid">
+          <div class="box">
+            <strong>Що можна зробити?</strong>
+            <ul>
+              <li>Перевірте адресу: іноді це помилка.</li>
+              <li>Ознайомтесь зі списком блокувань.</li>
+              <li>Ознайомтесь з <a href="https://cip.gov.ua/ua/faqs/pidozrili-posilannya-i-vkladennya-yak-ne-stati-kiberzhertvoyu" class="a-link">правилами</a> безпеки в мережі інтернет.</li>
+              <li>Якщо цей ресурс помилково заблокований і його немає в списку, зверніться до технічної підтримки та вкажіть <span class="code"><code><!--# echo var="host" --></code></span>.</li>
+            </ul>
+          </div>
+          <div class="box diag">
+            <strong>Діагностика</strong>
+            <p class="muted">
+              <span>Ваш IP:</span> 
+              <code><!--# echo var="remote_addr" --></code>
+            </p>
+            <p class="muted">
+              <span>Домен: </span>
+              <code><!--# echo var="host" --></code>
+            </p>
+          </div>
+        </div>
+      </div>
+      <footer>HTTP 451 — Unavailable For Legal Reasons</footer>
+    </div>
+  </div>
+</body>
+</html>

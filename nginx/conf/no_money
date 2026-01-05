@@ -1,0 +1,15 @@
+server {
+    listen 80 default_server; 
+    server_name _;
+
+    root /opt/hole/nginx/pages/nomoney;
+    index index.html;
+
+    # Главный финт: на любой URI (даже /images/cat.jpg) отдаем наш HTML
+    # Но оставляем код 200, чтобы браузер отобразил контент
+    error_page 404 =200 /index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
