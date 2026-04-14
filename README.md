@@ -79,15 +79,12 @@ chmod 600 /opt/hole/.env  # Читать может только root
 ### CRON:
 - Прописать задания.
 crontab -e
-#### 1. Расширяем ASN (Раз в сутки ночью)
-0 3 * * * /opt/hole/venv/bin/python3 /opt/hole/scripts/update_asn.py
 
-#### 2. Собираем данные (Каждый час)
-15 * * * * /opt/hole/venv/bin/python3 /opt/hole/scripts/collector.py
+# Выполняем тяжелый сбор данных и обновление БД (Раз в сутки ночью)
+30 3 * * * /opt/hole/venv/bin/python3 /opt/hole/scripts/main_collector.py
 
-#### 3. Генерируем конфиги (Каждые 30 мин или через 5 мин после коллектора)
-20 * * * * /opt/hole/venv/bin/python3 /opt/hole/scripts/gen_bird.py
-20 * * * * /opt/hole/venv/bin/python3 /opt/hole/scripts/gen_nsd.py
+# Легкий демон: проверяет БД каждые 5 минут и дергает gen_nsd / gen_bird только если были изменения
+*/5 * * * * /opt/hole/venv/bin/python3 /opt/hole/scripts/watcher.py > /dev/null 2>&1
 
 
 ### Список критических ASN (пример):

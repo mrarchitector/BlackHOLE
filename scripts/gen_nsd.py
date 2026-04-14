@@ -26,8 +26,8 @@ def run():
             f.write(f"@ SOA {REDIRECT_HOST}. {admin_dns}. ({serial} 300 600 86400 300)\n")
             f.write(f"  NS localhost.\n\n")
             for d in domains:
-                f.write(f"{d}. CNAME .\n")
-                f.write(f"*.{d}. CNAME .\n")
+                f.write(f"{d} CNAME .\n")
+                f.write(f"*.{d} CNAME .\n")
                 
         subprocess.run(["nsd-control", "reload"], check=True)
         subprocess.run(["nsd-control", "notify"], check=False)
