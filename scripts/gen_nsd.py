@@ -28,9 +28,9 @@ def run():
             for d in domains:
                 f.write(f"{d} CNAME .\n")
                 f.write(f"*.{d} CNAME .\n")
-                
-        subprocess.run(["nsd-control", "reload"], check=True)
-        subprocess.run(["nsd-control", "notify"], check=False)
+               
+        subprocess.run(["/usr/sbin/nsd-control", "reload"], check=True)
+        subprocess.run(["/usr/sbin/nsd-control", "notify"], check=False)
         logger.info(f"NSD reloaded with {len(domains)} domains. Serial: {serial}")
     except Exception as e:
         logger.error(f"NSD gen error: {e}")

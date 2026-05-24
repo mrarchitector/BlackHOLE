@@ -22,5 +22,6 @@ CREATE TABLE `partners` (
   `description` varchar(255) DEFAULT NULL,
   `dns_acl` text DEFAULT NULL,      -- IP для allow-notify/transfer
   `is_active` tinyint(1) DEFAULT 1,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_unique_asn` (`asn`)
 ) ENGINE=InnoDB;

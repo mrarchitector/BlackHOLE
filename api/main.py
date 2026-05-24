@@ -1,3 +1,4 @@
+import time
 import uuid
 import string
 import random
@@ -30,7 +31,12 @@ async def get_captcha():
     captcha_id = str(uuid.uuid4())
     
     # Сохраняем в память
-    captcha_store[captcha_id] = code
+    captcha_store[captcha_id] = (code, time.time())
+
+    # Очистка старых (старше 10 минут) при каждом N-ом запросе или просто так:
+    expired = [k for k, v in captcha_store.items() if time.time() - v[1] > 600]
+    for k in expired:
+        captcha_store.pop(k, None)
     
     # Генерируем байты картинки
     data = image.generate(code)
@@ -40,9 +46,9 @@ async def get_captcha():
 
 @app.post("/api/join")
 async def submit_request(req: JoinRequest):
-    # 1. Проверяем капчу
-    stored_code = captcha_store.pop(req.captcha_id, None) # Удаляем сразу после проверки (одноразовая)
-    if not stored_code or stored_code != req.captcha_code:
+# 1. Проверяем капчу
+    stored_data = captcha_store.pop(req.captcha_id, None) # Достаем кортеж (code, time)
+    if not stored_data or stored_data[0] != req.captcha_code:
         raise HTTPException(status_code=400, detail="Неверная капча")
 
     # 2. Генерируем UUID заявки

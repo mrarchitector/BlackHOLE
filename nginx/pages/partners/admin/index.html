@@ -63,6 +63,13 @@
     // Базовая аутентификация через браузер
     const headers = { 'Content-Type': 'application/json' };
 
+    function escapeHTML(str) {
+        if (!str) return '';
+        return str.replace(/[&<>'"]/g, tag => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+        }[tag] || tag));
+    }
+
     async function loadRequests() {
         try {
             const res = await fetch('/api/admin/requests', { headers });
@@ -115,15 +122,15 @@
                     <div class="meta" title="${item.request_uuid}">${item.request_uuid.substring(0,8)}...</div>
                 </td>
                 <td>
-                    <strong>${item.provider_name}</strong>
-                    <div class="contacts">${item.admin_name} <span class="meta">(${item.contacts})</span></div>
+                    <strong>${escapeHTML(item.provider_name)}</strong>
+                    <div class="contacts">${escapeHTML(item.admin_name)} <span class="meta">(${escapeHTML(item.contacts)})</span></div>
                 </td>
                 <td>
                     <div style="font-family:monospace; color:#a78bfa; font-weight:bold;">${item.asn}</div>
                     <div class="meta">${item.router_ip}</div>
                 </td>
                 <td>
-                    <div style="max-width:200px; word-wrap:break-word; font-size:12px;">${item.dns_ips.replace(/,/g, ', ')}</div>
+                    <div style="max-width:200px; word-wrap:break-word; font-size:12px;">${escapeHTML(item.dns_ips.replace(/,/g, ', '))}</div>
                 </td>
                 <td><span class="badge ${item.status}">${item.status}</span></td>
                 <td>${actions}</td>

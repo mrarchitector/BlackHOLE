@@ -1,3 +1,11 @@
+log_format blocked_json escape=json 
+  '{"time_iso8601":"$time_iso8601", '
+  '"remote_addr":"$remote_addr", '
+  '"host":"$host", '
+  '"request":"$request", '
+  '"status":"$status", '
+  '"http_user_agent":"$http_user_agent"}';
+
 server {
     server_name blackhole.gcn.ua;
 
